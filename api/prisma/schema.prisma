@@ -86,3 +86,35 @@ model Seat {
   @@index([showId, status])
   @@map("seats")
 }
+
+model Order {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  showId         String    @map("show_id")
+  status         String    @default("pending")
+  totalSatang    Int       @map("total_satang")
+  idempotencyKey String    @map("idempotency_key")
+  expiresAt      DateTime  @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  paidAt         DateTime? @map("paid_at")
+
+  user       User        @relation(fields: [userId], references: [id])
+  show       Show        @relation(fields: [showId], references: [id])
+  orderItems OrderItem[]
+
+  @@unique([userId, idempotencyKey])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String  @map("order_id")
+  seatId      String  @map("seat_id")
+  priceSatang Int     @map("price_satang")
+  active      Boolean @default(true)
+
+  order Order @relation(fields: [orderId], references: [id])
+  seat  Seat  @relation(fields: [seatId], references: [id])
+
+  @@map("order_items")
+}
