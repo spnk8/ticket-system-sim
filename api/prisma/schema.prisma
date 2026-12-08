@@ -13,6 +13,8 @@ model User {
   displayName  String   @map("display_name")
   role         String   @default("user")
   createdAt    DateTime @default(now()) @map("created_at")
+  
+  orders Order[]
 
   @@map("users")
 }
@@ -51,6 +53,7 @@ model Show {
   event Event  @relation(fields: [eventId], references: [id])
   zones Zone[]
   seats Seat[]
+  orders Order[]
 
   @@map("shows")
 }
@@ -63,6 +66,7 @@ model Zone {
 
   show  Show   @relation(fields: [showId], references: [id])
   seats Seat[]
+  orderItems OrderItem[]
 
   @@unique([showId, name])
   @@map("zones")
