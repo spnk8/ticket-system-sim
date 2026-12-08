@@ -85,6 +85,7 @@ model Seat {
 
   show Show @relation(fields: [showId], references: [id])
   zone Zone @relation(fields: [zoneId], references: [id])
+  orderItems OrderItem[]
 
   @@unique([showId, zoneId, rowLabel, seatNumber])
   @@index([showId, status])
