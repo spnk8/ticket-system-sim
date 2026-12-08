@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  displayName  String   @map("display_name")
+  role         String   @default("user")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Venue {
+  id      String @id @default(uuid())
+  name    String
+  address String?
+
+  events Event[]
+
+  @@map("venues")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  venueId     String   @map("venue_id")
+  title       String
+  description String?
+  status      String   @default("draft")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  venue Venue   @relation(fields: [venueId], references: [id])
+  shows Show[]
+
+  @@map("events")
+}
+
+model Show {
+  id           String   @id @default(uuid())
+  eventId      String   @map("event_id")
+  startsAt     DateTime @map("starts_at")
+  saleStartsAt DateTime @map("sale_starts_at")
+  status       String   @default("scheduled")
+
+  event Event  @relation(fields: [eventId], references: [id])
+  zones Zone[]
+  seats Seat[]
+
+  @@map("shows")
+}
+
+model Zone {
+  id          String @id @default(uuid())
+  showId      String @map("show_id")
+  name        String
+  priceSatang Int    @map("price_satang")
+
+  show  Show   @relation(fields: [showId], references: [id])
+  seats Seat[]
+
+  @@unique([showId, name])
+  @@map("zones")
+}
+
+model Seat {
+  id          String    @id @default(uuid())
+  showId      String    @map("show_id")
+  zoneId      String    @map("zone_id")
+  rowLabel    String    @map("row_label")
+  seatNumber  Int       @map("seat_number")
+  status      String    @default("available")
+  heldBy      String?   @map("held_by")
+  heldUntil   DateTime? @map("held_until")
+  version     Int       @default(0)
+
+  show Show @relation(fields: [showId], references: [id])
+  zone Zone @relation(fields: [zoneId], references: [id])
+
+  @@unique([showId, zoneId, rowLabel, seatNumber])
+  @@index([showId, status])
+  @@map("seats")
+}
