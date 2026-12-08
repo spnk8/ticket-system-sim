@@ -13,14 +13,14 @@ model User {
   displayName  String   @map("display_name")
   role         String   @default("user")
   createdAt    DateTime @default(now()) @map("created_at")
-  
+
   orders Order[]
 
   @@map("users")
 }
 
 model Venue {
-  id      String @id @default(uuid())
+  id      String  @id @default(uuid())
   name    String
   address String?
 
@@ -37,7 +37,7 @@ model Event {
   status      String   @default("draft")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  venue Venue   @relation(fields: [venueId], references: [id])
+  venue Venue  @relation(fields: [venueId], references: [id])
   shows Show[]
 
   @@map("events")
@@ -50,9 +50,9 @@ model Show {
   saleStartsAt DateTime @map("sale_starts_at")
   status       String   @default("scheduled")
 
-  event Event  @relation(fields: [eventId], references: [id])
-  zones Zone[]
-  seats Seat[]
+  event  Event   @relation(fields: [eventId], references: [id])
+  zones  Zone[]
+  seats  Seat[]
   orders Order[]
 
   @@map("shows")
@@ -72,18 +72,18 @@ model Zone {
 }
 
 model Seat {
-  id          String    @id @default(uuid())
-  showId      String    @map("show_id")
-  zoneId      String    @map("zone_id")
-  rowLabel    String    @map("row_label")
-  seatNumber  Int       @map("seat_number")
-  status      String    @default("available")
-  heldBy      String?   @map("held_by")
-  heldUntil   DateTime? @map("held_until")
-  version     Int       @default(0)
+  id         String    @id @default(uuid())
+  showId     String    @map("show_id")
+  zoneId     String    @map("zone_id")
+  rowLabel   String    @map("row_label")
+  seatNumber Int       @map("seat_number")
+  status     String    @default("available")
+  heldBy     String?   @map("held_by")
+  heldUntil  DateTime? @map("held_until")
+  version    Int       @default(0)
 
-  show Show @relation(fields: [showId], references: [id])
-  zone Zone @relation(fields: [zoneId], references: [id])
+  show       Show        @relation(fields: [showId], references: [id])
+  zone       Zone        @relation(fields: [zoneId], references: [id])
   orderItems OrderItem[]
 
   @@unique([showId, zoneId, rowLabel, seatNumber])
